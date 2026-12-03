@@ -22,7 +22,9 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/og-image'),
+      // ルート(/)は言語振り分け専用の noindex ページなので sitemap に含めない
+      filter: (page) =>
+        !page.includes('/og-image') && new URL(page).pathname !== '/',
     }),
     astroPwa({
       registerType: 'autoUpdate',

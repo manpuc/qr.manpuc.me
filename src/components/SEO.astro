@@ -41,8 +41,11 @@ const {
 const locale = (seoDefaults[lang] || seoDefaults.en).locale;
 
 const siteUrl = "https://qr.manpuc.me";
-const canonicalURL = new URL(Astro.url.pathname.replace(/\/$/, ""), siteUrl)
-  .href;
+// canonical は sitemap の表記（末尾スラッシュあり）に合わせる
+const pathname = Astro.url.pathname.endsWith("/")
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+const canonicalURL = new URL(pathname, siteUrl).href;
 
 // 言語ごとのOG画像パス
 const ogImageMap: Record<string, string> = {
