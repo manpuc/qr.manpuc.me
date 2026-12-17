@@ -6,10 +6,46 @@
         {
           "type": "header",
           "key": "accept-language",
-          "value": "^(?<lang>ja|zh|es|en)"
+          "value": "^ja([-;,].*)?$"
         }
       ],
-      "destination": "/:lang/",
+      "destination": "/ja/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^en([-;,].*)?$"
+        }
+      ],
+      "destination": "/en/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^zh([-;,].*)?$"
+        }
+      ],
+      "destination": "/zh/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^es([-;,].*)?$"
+        }
+      ],
+      "destination": "/es/",
       "permanent": false
     },
     {
@@ -35,10 +71,46 @@
         {
           "type": "header",
           "key": "accept-language",
-          "value": "^(?<lang>ja|zh|es|en)"
+          "value": "^ja([-;,].*)?$"
         }
       ],
-      "destination": "/:lang/",
+      "destination": "/ja/",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^en([-;,].*)?$"
+        }
+      ],
+      "destination": "/en/",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^zh([-;,].*)?$"
+        }
+      ],
+      "destination": "/zh/",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^es([-;,].*)?$"
+        }
+      ],
+      "destination": "/es/",
       "permanent": false
     },
     {
