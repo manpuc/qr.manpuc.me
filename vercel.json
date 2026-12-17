@@ -1,4 +1,64 @@
 {
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?<lang>ja|zh|es|en)"
+        }
+      ],
+      "destination": "/:lang/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": ".+"
+        }
+      ],
+      "destination": "/en/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "destination": "/ja/",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?<lang>ja|zh|es|en)"
+        }
+      ],
+      "destination": "/:lang/",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": ".+"
+        }
+      ],
+      "destination": "/en/",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/ja/",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
