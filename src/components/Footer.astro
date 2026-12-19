@@ -5,6 +5,19 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+
+const langAria: Record<string, string> = {
+  ja: "言語を選択",
+  en: "Select language",
+  zh: "选择语言",
+  es: "Seleccionar idioma",
+};
+const themeAria: Record<string, string> = {
+  ja: "テーマを選択",
+  en: "Select theme",
+  zh: "选择主题",
+  es: "Seleccionar tema",
+};
 ---
 
 <footer class="site-footer">
@@ -36,24 +49,27 @@ const { lang } = Astro.props;
               type="button"
               class="icon-trigger-btn lang-text-btn"
               id="footer-lang-btn"
-              aria-label="Select language"
+              aria-label={`${lang.toUpperCase()} — ${langAria[lang] || langAria.en}`}
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="footer-lang-menu"
             >
               <span class="current-lang-text">{lang.toUpperCase()}</span>
             </button>
             <div class="popover-menu" id="footer-lang-menu" role="menu">
-              <a href="/ja/" class={`popover-item ${lang === "ja" ? "active" : ""}`} role="menuitem">
+              <a href="/ja/" class={`popover-item ${lang === "ja" ? "active" : ""}`} role="menuitem" aria-current={lang === "ja" ? "page" : undefined}>
                 <span class="item-code">JA</span>
                 <span class="item-name">日本語</span>
               </a>
-              <a href="/en/" class={`popover-item ${lang === "en" ? "active" : ""}`} role="menuitem">
+              <a href="/en/" class={`popover-item ${lang === "en" ? "active" : ""}`} role="menuitem" aria-current={lang === "en" ? "page" : undefined}>
                 <span class="item-code">EN</span>
                 <span class="item-name">English</span>
               </a>
-              <a href="/zh/" class={`popover-item ${lang === "zh" ? "active" : ""}`} role="menuitem">
+              <a href="/zh/" class={`popover-item ${lang === "zh" ? "active" : ""}`} role="menuitem" aria-current={lang === "zh" ? "page" : undefined}>
                 <span class="item-code">ZH</span>
                 <span class="item-name">简体中文</span>
               </a>
-              <a href="/es/" class={`popover-item ${lang === "es" ? "active" : ""}`} role="menuitem">
+              <a href="/es/" class={`popover-item ${lang === "es" ? "active" : ""}`} role="menuitem" aria-current={lang === "es" ? "page" : undefined}>
                 <span class="item-code">ES</span>
                 <span class="item-name">Español</span>
               </a>
@@ -66,22 +82,25 @@ const { lang } = Astro.props;
               type="button"
               class="icon-trigger-btn"
               id="footer-theme-btn"
-              aria-label="Select theme"
+              aria-label={themeAria[lang] || themeAria.en}
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="footer-theme-menu"
             >
-              <svg class="theme-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
-              <svg class="theme-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+              <svg class="theme-icon-sun" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+              <svg class="theme-icon-moon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
             </button>
             <div class="popover-menu" id="footer-theme-menu" role="menu">
               <button type="button" class="popover-item" data-theme-val="light" role="menuitem">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
                 <span>Light</span>
               </button>
               <button type="button" class="popover-item" data-theme-val="dark" role="menuitem">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
                 <span>Dark</span>
               </button>
               <button type="button" class="popover-item" data-theme-val="system" role="menuitem">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg>
                 <span>System</span>
               </button>
             </div>
@@ -108,26 +127,45 @@ const { lang } = Astro.props;
   function closeAll() {
     langWrapper?.classList.remove('is-open');
     themeWrapper?.classList.remove('is-open');
+    langBtn?.setAttribute('aria-expanded', 'false');
+    themeBtn?.setAttribute('aria-expanded', 'false');
   }
 
   langBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     const isOpen = langWrapper?.classList.contains('is-open');
     closeAll();
-    if (!isOpen) langWrapper?.classList.add('is-open');
+    if (!isOpen) {
+      langWrapper?.classList.add('is-open');
+      langBtn.setAttribute('aria-expanded', 'true');
+    }
   });
 
   themeBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     const isOpen = themeWrapper?.classList.contains('is-open');
     closeAll();
-    if (!isOpen) themeWrapper?.classList.add('is-open');
+    if (!isOpen) {
+      themeWrapper?.classList.add('is-open');
+      themeBtn.setAttribute('aria-expanded', 'true');
+    }
   });
 
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
     if (!langWrapper?.contains(target) && !themeWrapper?.contains(target)) {
       closeAll();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (langWrapper?.classList.contains('is-open')) {
+      closeAll();
+      langBtn?.focus();
+    } else if (themeWrapper?.classList.contains('is-open')) {
+      closeAll();
+      themeBtn?.focus();
     }
   });
 
@@ -231,6 +269,14 @@ const { lang } = Astro.props;
     line-height: 1;
   }
 
+  .brand-title:focus-visible,
+  .footer-link:focus-visible,
+  .icon-trigger-btn:focus-visible,
+  .popover-item:focus-visible {
+    outline: 1px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
   .copyright-text {
     font-size: 0.6875rem;
     color: var(--muted-foreground);
@@ -258,6 +304,8 @@ const { lang } = Astro.props;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    min-height: 24px;
+    padding: 0.25rem 0;
     transition: color 150ms ease;
     white-space: nowrap;
   }
@@ -271,7 +319,7 @@ const { lang } = Astro.props;
   .footer-icon-controls {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
+    gap: 0.25rem;
     padding-top: 0.125rem;
   }
 
@@ -287,8 +335,10 @@ const { lang } = Astro.props;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    min-width: 44px;
+    min-height: 44px;
+    width: auto;
+    height: auto;
     padding: 0;
     background: transparent;
     color: var(--muted-foreground);

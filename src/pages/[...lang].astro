@@ -37,6 +37,8 @@ const title = pt.title;
 const description = pt.description;
 const uiText: Record<string, Record<string, string>> = {
   ja: {
+    heading: "QRメーカー — QRコード生成ツール",
+    settingsAria: "デザイン設定",
     contentLabel: "URL / テキスト",
     sampleNote: "サンプル表示中: https://qr.manpuc.me/",
     placeholderText: "https://... またはテキストを入力",
@@ -83,6 +85,8 @@ const uiText: Record<string, Record<string, string>> = {
     textWarning: "日本語などのマルチバイト文字は、読み取り機器によって文字化けすることがあります。",
   },
   en: {
+    heading: "QR Maker — Custom QR Code Generator",
+    settingsAria: "Design settings",
     contentLabel: "URL / Text",
     sampleNote: "Sample: https://qr.manpuc.me/",
     placeholderText: "https://... or enter text",
@@ -129,6 +133,8 @@ const uiText: Record<string, Record<string, string>> = {
     textWarning: "Multi-byte characters may show garbled on some readers.",
   },
   zh: {
+    heading: "QR 生成器 — 自定义二维码生成工具",
+    settingsAria: "设计设置",
     contentLabel: "网址 / 文本",
     sampleNote: "当前示例: https://qr.manpuc.me/",
     placeholderText: "https://... 或输入文本",
@@ -175,6 +181,8 @@ const uiText: Record<string, Record<string, string>> = {
     textWarning: "部分扫描设备可能会对多字节字符出现乱码。",
   },
   es: {
+    heading: "QR Maker — Generador de Códigos QR",
+    settingsAria: "Configuración de diseño",
     contentLabel: "URL / Texto",
     sampleNote: "Ejemplo: https://qr.manpuc.me/",
     placeholderText: "https://... o escribe un texto",
@@ -226,14 +234,14 @@ const u = uiText[lang] || uiText.en;
 <Layout title={title} description={description} lang={lang}>
   <div class="page">
     <main class="studio">
-      <h1 class="sr-only">QR MAKER</h1>
+      <h1 class="sr-only">{u.heading}</h1>
       <!-- QR preview -->
       <section class="preview-area" aria-label={u.preview}>
         <div class="preview-sticky">
           <div id="qr-preview" class="qr-holder">
             <div class="qr-loading"><Icon name="rotate" /></div>
           </div>
-          <div id="readability-alert" class="contrast-banner hidden" role="status">
+          <div id="readability-alert" class="contrast-banner hidden" role="status" aria-live="polite">
             <span id="alert-icon" class="banner-icon"></span>
             <span id="alert-text" class="banner-text"></span>
           </div>
@@ -261,7 +269,7 @@ const u = uiText[lang] || uiText.en;
             aria-label={u.clearLabel}
             title={u.clearLabel}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -272,7 +280,7 @@ const u = uiText[lang] || uiText.en;
         </p>
       </section>
       <!-- All settings (statically expanded) -->
-      <section class="options">
+      <section class="options" aria-label={u.settingsAria}>
         <div class="options-body">
           <div class="field">
             <span class="label">{u.dots}</span>
@@ -317,7 +325,7 @@ const u = uiText[lang] || uiText.en;
               <label class="monolith-checkbox-label">
                 <input type="checkbox" id="input-transparent" />
                 <div class="monolith-checkbox-box">
-                  <svg class="monolith-checkbox-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  <svg aria-hidden="true" class="monolith-checkbox-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 </div>
                 <span>{u.transparent}</span>
               </label>
@@ -357,20 +365,21 @@ const u = uiText[lang] || uiText.en;
             </p>
             <div id="emoji-common-controls" class="grid-2 hidden">
               <div class="slider" id="emoji-size-wrap">
-                <div class="slider-head"><span class="label">{u.size}</span><span id="val-emoji-size" class="val">40%</span></div>
+                <div class="slider-head"><label for="input-emoji-size" class="label">{u.size}</label><span id="val-emoji-size" class="val">40%</span></div>
                 <Slider id="input-emoji-size" min="10" max="50" step="1" value="40" ariaLabel={u.emojiSizeAria} />
               </div>
               <div class="slider hidden" id="emoji-hue-wrap">
-                <div class="slider-head"><span class="label">{u.hue}</span><span id="val-emoji-hue" class="val">0°</span></div>
+                <div class="slider-head"><label for="input-emoji-hue" class="label">{u.hue}</label><span id="val-emoji-hue" class="val">0°</span></div>
                 <Slider id="input-emoji-hue" min="0" max="360" step="1" value="0" ariaLabel={u.emojiHueAria} />
               </div>
             </div>
             <div id="emoji-text-controls" class="grid-2 hidden">
               <div class="slider" id="emoji-font-wrap">
-                <span class="label">{u.font}</span>
+                <span id="label-emoji-font" class="label">{u.font}</span>
                 <Select
                   id="input-emoji-font"
                   ariaLabel={u.fontAria}
+                  ariaLabelledby="label-emoji-font"
                   options={[
                     { value: "sans-serif", label: u.fontSans, selected: true },
                     { value: "serif", label: u.fontSerif },
@@ -381,7 +390,7 @@ const u = uiText[lang] || uiText.en;
                 />
               </div>
               <div class="slider" id="emoji-weight-wrap">
-                <div class="slider-head"><span class="label">{u.weight}</span><span id="val-emoji-weight" class="val">700</span></div>
+                <div class="slider-head"><label for="input-emoji-weight" class="label">{u.weight}</label><span id="val-emoji-weight" class="val">700</span></div>
                 <Slider id="input-emoji-weight" min="100" max="900" step="100" value="700" ariaLabel={u.weightAria} />
               </div>
             </div>
@@ -390,10 +399,11 @@ const u = uiText[lang] || uiText.en;
             <span class="label">{u.advanced}</span>
             <div class="grid-2">
               <div class="slider">
-                <span class="label">{u.ec}</span>
+                <span id="label-ec" class="label">{u.ec}</span>
                 <Select
                   id="input-ec"
                   ariaLabel={u.ecAria}
+                  ariaLabelledby="label-ec"
                   options={[
                     { value: "L", label: "L · 7%" },
                     { value: "M", label: "M · 15%", selected: true },
@@ -403,10 +413,11 @@ const u = uiText[lang] || uiText.en;
                 />
               </div>
               <div class="slider">
-                <span class="label">{u.resolution}</span>
+                <span id="label-size" class="label">{u.resolution}</span>
                 <Select
                   id="input-size"
                   ariaLabel={u.resolution}
+                  ariaLabelledby="label-size"
                   options={[
                     { value: "128", label: "128 × 128" },
                     { value: "256", label: "256 × 256", selected: true },
@@ -416,11 +427,11 @@ const u = uiText[lang] || uiText.en;
                 />
               </div>
               <div class="slider">
-                <div class="slider-head"><span class="label">{u.margin}</span><span id="label-margin" class="val">5%</span></div>
+                <div class="slider-head"><label for="input-margin" class="label">{u.margin}</label><span id="label-margin" class="val">5%</span></div>
                 <Slider id="input-margin" min="0" max="25" step="1" value="5" ariaLabel={u.margin} />
               </div>
               <div class="slider">
-                <div class="slider-head"><span class="label">{u.cornerRadius}</span><span id="val-qr-radius" class="val">10%</span></div>
+                <div class="slider-head"><label for="input-qr-radius" class="label">{u.cornerRadius}</label><span id="val-qr-radius" class="val">10%</span></div>
                 <Slider id="input-qr-radius" min="0" max="100" step="1" value="10" ariaLabel={u.cornerRadiusAria} />
               </div>
             </div>
@@ -551,7 +562,7 @@ const u = uiText[lang] || uiText.en;
   }
   .hero-input::placeholder {
     color: var(--muted-foreground);
-    opacity: 0.85;
+    opacity: 1;
   }
   @media (min-width: 640px) {
     .hero-input {
@@ -795,6 +806,10 @@ const u = uiText[lang] || uiText.en;
     padding: 0.5rem 0;
   }
   .history-summary::-webkit-details-marker { display: none; }
+  .history-summary:focus-visible {
+    outline: 1px solid var(--foreground);
+    outline-offset: 2px;
+  }
   .history-summary .chev {
     color: var(--muted-foreground);
     transition: transform var(--transition-fast), color var(--transition-fast);

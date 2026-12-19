@@ -104,6 +104,11 @@ async function renderNow() {
 
       // 1. Generate QR Code
       currentSvgSource = (await generateQR(state, el.preview)) as string;
+      const previewSvg = el.preview.querySelector('svg');
+      if (previewSvg) {
+        previewSvg.setAttribute('role', 'img');
+        previewSvg.setAttribute('aria-label', t('qrPreviewLabel'));
+      }
 
       // 2. Check Readability (pass state.emojiMode so text vs emoji warning message matches)
       const readability = checkQRReadability(
@@ -126,15 +131,17 @@ async function renderNow() {
         es: readability.messageEs,
       };
       const msg = msgMap[state.language] || readability.messageEn;
-      el.alertText.textContent = msg;
+      if (el.alertText.textContent !== msg) {
+        el.alertText.textContent = msg;
+      }
 
       if (el.alertIcon) {
         if (readability.level === 'safe') {
-          el.alertIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+          el.alertIcon.innerHTML = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
         } else if (readability.level === 'warning') {
-          el.alertIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`;
+          el.alertIcon.innerHTML = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`;
         } else {
-          el.alertIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`;
+          el.alertIcon.innerHTML = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`;
         }
       }
 
@@ -231,8 +238,12 @@ async function saveFile(ext: 'png' | 'svg') {
 
 function autoResizeTextarea() {
   if (!el.data) return;
+  if (el.data.value.length === 0) {
+    el.data.style.height = '';
+    return;
+  }
   el.data.style.height = 'auto';
-  if (el.data.scrollHeight > 0 && el.data.value.length > 0) {
+  if (el.data.scrollHeight > 0) {
     el.data.style.height = `${el.data.scrollHeight}px`;
   }
 }
@@ -582,7 +593,7 @@ function renderHistory() {
       img.loading = 'lazy';
       previewContainer.appendChild(img);
     } else {
-      previewContainer.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.25"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 7h.01"/><path d="M17 7h.01"/><path d="M7 17h.01"/><path d="M17 17h.01"/></svg>';
+      previewContainer.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.25"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 7h.01"/><path d="M17 7h.01"/><path d="M7 17h.01"/><path d="M17 17h.01"/></svg>';
     }
 
     const dateEl = div.querySelector('.history-item-date') as HTMLElement;
@@ -614,10 +625,12 @@ function initFabFooterAvoidance() {
   if (!fab || !footer) return;
 
   let ticking = false;
+  let footerVisible = !('IntersectionObserver' in window);
+
   const update = () => {
-    if (window.matchMedia('(min-width: 520px)').matches) {
+    ticking = false;
+    if (window.matchMedia('(min-width: 520px)').matches || !footerVisible) {
       fab.style.bottom = '';
-      ticking = false;
       return;
     }
 
@@ -631,19 +644,30 @@ function initFabFooterAvoidance() {
     } else {
       fab.style.bottom = `${baseOffset}px`;
     }
-    ticking = false;
   };
 
   const onScroll = () => {
-    if (!ticking) {
-      requestAnimationFrame(update);
-      ticking = true;
-    }
+    if (!footerVisible || ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
   };
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      footerVisible = entries.some((entry) => entry.isIntersecting);
+      if (footerVisible) {
+        onScroll();
+      } else {
+        fab.style.bottom = '';
+      }
+    });
+    observer.observe(footer);
+  } else {
+    requestAnimationFrame(update);
+  }
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
-  update();
 }
 
 // Bootstrap
@@ -651,13 +675,10 @@ store.load();
 loadFromUrl();
 initTheme();
 
-updateFormFromState();
 bindEvents();
-renderNow();
-renderHistory();
-initFabFooterAvoidance();
-
 store.subscribe(() => {
   updateFormFromState();
   debounceRender(true);
 });
+renderHistory();
+initFabFooterAvoidance();

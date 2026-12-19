@@ -17,6 +17,8 @@ interface Props {
 
 const { id, options, value: selectedValue, className = "", label, ariaLabel, ariaLabelledby } = Astro.props;
 const resolvedAriaLabel = ariaLabel || label;
+const triggerLabelledby = ariaLabelledby ? `${ariaLabelledby} ${id}-value` : undefined;
+const listboxId = `${id}-listbox`;
 
 const currentSelected = options.find((o) => (selectedValue ? o.value === selectedValue : o.selected)) || options[0];
 ---
@@ -38,10 +40,11 @@ const currentSelected = options.find((o) => (selectedValue ? o.value === selecte
     data-slot="select-trigger"
     aria-haspopup="listbox"
     aria-expanded="false"
-    aria-label={resolvedAriaLabel}
-    aria-labelledby={ariaLabelledby}
+    aria-controls={listboxId}
+    aria-label={triggerLabelledby ? undefined : resolvedAriaLabel}
+    aria-labelledby={triggerLabelledby}
   >
-    <span class="monolith-select-value" data-slot="select-value">
+    <span id={`${id}-value`} class="monolith-select-value" data-slot="select-value">
       {currentSelected?.label}
     </span>
     <span class="monolith-select-icon" aria-hidden="true">
@@ -53,22 +56,24 @@ const currentSelected = options.find((o) => (selectedValue ? o.value === selecte
 
   <!-- Monolith SelectContent (Dropdown matching ui.manpuc.me / Radix Select) -->
   <div
+    id={listboxId}
     class="monolith-select-content"
     data-slot="select-content"
     role="listbox"
     tabindex="-1"
     aria-hidden="true"
-    aria-label={resolvedAriaLabel}
+    aria-label={ariaLabelledby ? undefined : resolvedAriaLabel}
     aria-labelledby={ariaLabelledby}
   >
     <div class="monolith-select-viewport">
       <!-- Animated sliding highlight directly matching ui.manpuc.me SelectHighlight -->
       <div class="monolith-select-highlight" aria-hidden="true"></div>
 
-      {options.map((opt) => {
+      {options.map((opt, index) => {
         const isItemActive = opt.value === currentSelected?.value;
         return (
           <div
+            id={`${id}-opt-${index}`}
             class={`monolith-select-item ${isItemActive ? "is-selected" : ""}`}
             data-slot="select-item"
             data-value={opt.value}
@@ -77,7 +82,7 @@ const currentSelected = options.find((o) => (selectedValue ? o.value === selecte
             tabindex="-1"
           >
             <span class="monolith-select-item-text">{opt.label}</span>
-            <span class="monolith-select-item-indicator" data-slot="select-item-indicator">
+            <span class="monolith-select-item-indicator" data-slot="select-item-indicator" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 6 9 17l-5-5" />
               </svg>
@@ -174,8 +179,12 @@ const currentSelected = options.find((o) => (selectedValue ? o.value === selecte
 
         if (index >= 0) {
           updateHighlight(index);
+          if (content.classList.contains('is-open') && items[index]?.id) {
+            trigger.setAttribute('aria-activedescendant', items[index].id);
+          }
         } else {
           updateHighlight(-1);
+          trigger.removeAttribute('aria-activedescendant');
         }
       }
 
@@ -203,6 +212,7 @@ const currentSelected = options.find((o) => (selectedValue ? o.value === selecte
               otherContent.classList.remove('is-open');
               otherContent.setAttribute('aria-hidden', 'true');
               otherTrigger.setAttribute('aria-expanded', 'false');
+              otherTrigger.removeAttribute('aria-activedescendant');
             }
           }
         });
@@ -223,6 +233,7 @@ const currentSelected = options.find((o) => (selectedValue ? o.value === selecte
         content.classList.remove('is-open');
         content.setAttribute('aria-hidden', 'true');
         trigger.setAttribute('aria-expanded', 'false');
+        trigger.removeAttribute('aria-activedescendant');
         setHighlighted(-1);
 
         if (focusTrigger) {

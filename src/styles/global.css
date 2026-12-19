@@ -20,7 +20,7 @@
   --color-success-bg: #f0fdf4;
   --color-success-border: #bbf7d0;
 
-  --color-warning: #d97706;
+  --color-warning: #b45309;
   --color-warning-bg: #fffbeb;
   --color-warning-border: #fde68a;
 
@@ -214,6 +214,10 @@ body {
 .monolith-input:focus {
   border-color: var(--foreground);
 }
+.monolith-input:focus-visible {
+  border-color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--foreground);
+}
 .monolith-input::placeholder {
   color: var(--muted-foreground);
 }
@@ -257,6 +261,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 2.25rem;
   cursor: pointer;
   user-select: none;
   font-family: var(--font-sans);
@@ -321,6 +326,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 2.25rem;
   cursor: pointer;
   user-select: none;
   font-family: var(--font-sans);
@@ -375,117 +381,6 @@ body {
 
 .monolith-checkbox-label input[type="checkbox"]:checked + .monolith-checkbox-box .monolith-checkbox-icon {
   opacity: 1;
-}
-
-/* Slider (Matching registry/new-york/slider.tsx) */
-/* Monolith spec: relative h-1 w-full rounded-none bg-border track, absolute h-full bg-foreground range, block h-4 w-4 rounded-full border border-black bg-primary thumb */
-.monolith-slider-wrap {
-  position: relative;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  padding: 0.5rem 0;
-}
-
-.monolith-range-slider {
-  --slider-progress: 0%;
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 4px; /* Monolith h-1 (4px) */
-  border-radius: 0; /* Monolith rounded-none */
-  outline: none;
-  cursor: pointer;
-  margin: 0;
-  background: linear-gradient(
-    to right,
-    var(--foreground) 0%,
-    var(--foreground) var(--slider-progress),
-    var(--border) var(--slider-progress),
-    var(--border) 100%
-  );
-  transition: background 40ms linear;
-}
-
-.monolith-range-slider:focus-visible {
-  outline: none;
-}
-
-.monolith-range-slider::-webkit-slider-runnable-track {
-  width: 100%;
-  height: 4px;
-  border-radius: 0;
-  background: transparent;
-}
-
-.monolith-range-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 1rem; /* 16px (h-4 w-4) */
-  height: 1rem;
-  border-radius: 9999px; /* rounded-full */
-  background-color: var(--primary);
-  border: 1px solid #000000;
-  box-shadow: none;
-  margin-top: -6px; /* (4px - 16px) / 2 = -6px centers thumb on track */
-  cursor: pointer;
-  transition: border-color var(--transition-fast), transform 100ms ease-out, box-shadow var(--transition-fast);
-}
-
-.monolith-range-slider::-webkit-slider-thumb:hover {
-  border-color: var(--foreground);
-}
-
-.monolith-range-slider:focus-visible::-webkit-slider-thumb {
-  border-color: var(--foreground);
-  box-shadow: 0 0 0 2px var(--background), 0 0 0 3px var(--foreground);
-}
-
-.monolith-range-slider:active::-webkit-slider-thumb {
-  transform: scale(1.1);
-}
-
-.monolith-range-slider::-moz-range-track {
-  width: 100%;
-  height: 4px;
-  border-radius: 0;
-  background-color: var(--border);
-}
-
-.monolith-range-slider::-moz-range-progress {
-  height: 4px;
-  border-radius: 0;
-  background-color: var(--foreground);
-}
-
-.monolith-range-slider::-moz-range-thumb {
-  width: 1rem;
-  height: 1rem;
-  border-radius: 9999px;
-  background-color: var(--primary);
-  border: 1px solid #000000;
-  box-shadow: none;
-  cursor: pointer;
-  transition: border-color var(--transition-fast), transform 100ms ease-out, box-shadow var(--transition-fast);
-}
-
-.monolith-range-slider::-moz-range-thumb:hover {
-  border-color: var(--foreground);
-}
-
-.monolith-range-slider:focus-visible::-moz-range-thumb {
-  border-color: var(--foreground);
-  box-shadow: 0 0 0 2px var(--background), 0 0 0 3px var(--foreground);
-}
-
-.monolith-range-slider:active::-moz-range-thumb {
-  transform: scale(1.1);
-}
-
-.dark .monolith-range-slider::-webkit-slider-thumb,
-.dark .monolith-range-slider::-moz-range-thumb {
-  background-color: #ffffff;
-  border: 1px solid #000000;
 }
 
 /* Checker pattern for transparent QR preview */
@@ -583,8 +478,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 0;
   background: transparent;
   border: none;
@@ -648,3 +543,4 @@ body {
   transition: color 150ms, border-color 150ms;
 }
 .reset-btn:hover, .reset-btn:focus-visible { color: var(--foreground); border-color: var(--foreground); }
+.reset-btn:focus-visible { outline: 1px solid var(--foreground); outline-offset: 2px; }
