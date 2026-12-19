@@ -39,6 +39,9 @@ const {
 } = Astro.props;
 
 const locale = (seoDefaults[lang] || seoDefaults.en).locale;
+const alternateLocales = Object.entries(seoDefaults)
+  .filter(([k]) => k !== lang)
+  .map(([, v]) => v.locale);
 
 const siteUrl = "https://qr.manpuc.me";
 // canonical は sitemap の表記（末尾スラッシュあり）に合わせる
@@ -76,10 +79,11 @@ const softwareData = {
   "@type": ["SoftwareApplication", "WebApplication"],
   name: title,
   description: description,
+  inLanguage: lang,
   operatingSystem: "All",
   applicationCategory: "DesignApplication",
   browserRequirements: "requires HTML5 support",
-  url: siteUrl,
+  url: canonicalURL,
   author: {
     "@type": "Person",
     name: "manpuc",
@@ -89,12 +93,6 @@ const softwareData = {
     "@type": "Offer",
     price: "0",
     priceCurrency: "JPY",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "5",
-    ratingCount: "1",
-    bestRating: "5",
   },
 };
 
@@ -106,7 +104,7 @@ const breadcrumbData = {
       "@type": "ListItem",
       position: 1,
       name: homeLabels[lang] || "Home",
-      item: siteUrl,
+      item: canonicalURL,
     },
   ],
 };
@@ -121,13 +119,17 @@ const breadcrumbData = {
 <meta name="theme-color" content="#ffffff" />
 <meta name="generator" content={Astro.generator} />
 
-<!-- Canonical & hreflang -->
-<link rel="canonical" href={canonicalURL} />
-{
-  alternateLinks.map((link) => (
-    <link rel={link.rel} hreflang={link.hreflang} href={link.href} />
-  ))
-}
+{!noindex && (
+  <>
+    <!-- Canonical & hreflang -->
+    <link rel="canonical" href={canonicalURL} />
+    {
+      alternateLinks.map((link) => (
+        <link rel={link.rel} hreflang={link.hreflang} href={link.href} />
+      ))
+    }
+  </>
+)}
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
@@ -137,27 +139,38 @@ const breadcrumbData = {
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
+<meta property="og:site_name" content="QR Maker" />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="2400" />
+<meta property="og:image:height" content="1260" />
+<meta property="og:image:alt" content={title} />
 <meta property="og:locale" content={locale} />
+{alternateLocales.map((loc) => (
+  <meta property="og:locale:alternate" content={loc} />
+))}
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={canonicalURL} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={ogImage} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
 
-<!-- Structured Data -->
-<script
-  type="application/ld+json"
-  is:inline
-  set:html={JSON.stringify(softwareData)}
-/>
-<script
-  type="application/ld+json"
-  is:inline
-  set:html={JSON.stringify(breadcrumbData)}
-/>
+{!noindex && (
+  <>
+    <!-- Structured Data -->
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(softwareData)}
+    />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(breadcrumbData)}
+    />
+  </>
+)}

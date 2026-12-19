@@ -115,6 +115,10 @@ async function createSvgEmojiImage(text: string, size: number = 64, hue: number 
 }
 
 export async function generateQR(state: AppState, container: HTMLElement): Promise<string> {
+  const currentGen = ++renderGen;
+  cachedPngBlob = null;
+  cancelPendingPngPreRender();
+
   try {
     let imageSource = '';
     // Set image if emoji/text is enabled
@@ -240,10 +244,8 @@ export async function generateQR(state: AppState, container: HTMLElement): Promi
       const svgStr = serializeSvg(renderedSvg, state.size);
       const fullSvgStr = '<?xml version="1.0" standalone="no"?>\r\n' + svgStr;
       const svgDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fullSvgStr);
-      // Pre-render PNG blob asynchronously so clicking "PNG 保存" downloads 100% synchronously
-      svgToPngBlob(svgStr, state.size).then((blob) => {
-        cachedPngBlob = blob;
-      }).catch(() => {});
+      // Pre-render PNG blob during idle time so initial render stays responsive
+      schedulePngPreRender(svgStr, state.size, currentGen);
       return svgDataUri;
     }
     return '';
@@ -254,6 +256,39 @@ export async function generateQR(state: AppState, container: HTMLElement): Promi
 }
 
 let cachedPngBlob: Blob | null = null;
+let pngPreRenderHandle: number | null = null;
+let pngPreRenderIsIdle = false;
+let renderGen = 0;
+
+function cancelPendingPngPreRender() {
+  if (pngPreRenderHandle === null) return;
+  if (pngPreRenderIsIdle && typeof window.cancelIdleCallback === 'function') {
+    window.cancelIdleCallback(pngPreRenderHandle);
+  } else {
+    window.clearTimeout(pngPreRenderHandle);
+  }
+  pngPreRenderHandle = null;
+  pngPreRenderIsIdle = false;
+}
+
+function schedulePngPreRender(svgStr: string, size: number, gen: number) {
+  cancelPendingPngPreRender();
+  const run = () => {
+    pngPreRenderHandle = null;
+    pngPreRenderIsIdle = false;
+    if (gen !== renderGen) return;
+    svgToPngBlob(svgStr, size).then((blob) => {
+      if (gen === renderGen) cachedPngBlob = blob;
+    }).catch(() => {});
+  };
+  if (typeof window.requestIdleCallback === 'function') {
+    pngPreRenderIsIdle = true;
+    pngPreRenderHandle = window.requestIdleCallback(run, { timeout: 2500 });
+  } else {
+    pngPreRenderIsIdle = false;
+    pngPreRenderHandle = window.setTimeout(run, 1200);
+  }
+}
 
 export function serializeSvg(svg: SVGSVGElement, size: number): string {
   const clone = svg.cloneNode(true) as SVGSVGElement;
