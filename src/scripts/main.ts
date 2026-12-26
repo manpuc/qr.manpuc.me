@@ -1,4 +1,4 @@
-import { store, type AppState, type DotType, type EmojiMode, type ErrorCorrection } from './store';
+import { store, type DotType, type EmojiMode, type ErrorCorrection } from './store';
 import { initTheme } from './theme';
 import { generateQR, downloadQR } from './qr-generator';
 import { checkQRReadability, hexToRgb, getLuminance } from './color-contrast';

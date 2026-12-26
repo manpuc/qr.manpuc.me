@@ -30,7 +30,7 @@ export function getShareUrl(): string {
   return url.toString();
 }
 
-function parseMinimalObject(parsed: Record<string, any>): Partial<AppState> {
+function parseMinimalObject(parsed: Record<string, unknown>): Partial<AppState> {
   const newState: Partial<AppState> = {};
 
   if (typeof parsed.d === 'string') {
@@ -42,19 +42,19 @@ function parseMinimalObject(parsed: Record<string, any>): Partial<AppState> {
   if (typeof parsed.m === 'number' && Number.isFinite(parsed.m) && parsed.m >= 0 && parsed.m <= 25) {
     newState.margin = Math.round(parsed.m);
   }
-  if (typeof parsed.f === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(parsed.f)) {
+  if (typeof parsed.f === 'string' && /^#[0-9a-fA-F]{6}$/.test(parsed.f)) {
     newState.fgColor = parsed.f;
   }
-  if (typeof parsed.b === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(parsed.b)) {
+  if (typeof parsed.b === 'string' && /^#[0-9a-fA-F]{6}$/.test(parsed.b)) {
     newState.bgColor = parsed.b;
   }
   if (parsed.t === 1 || parsed.t === 0 || typeof parsed.t === 'boolean') {
     newState.transparentBg = parsed.t === 1 || parsed.t === true;
   }
-  if (['square', 'dots', 'rounded'].includes(parsed.ds)) {
+  if (typeof parsed.ds === 'string' && ['square', 'dots', 'rounded'].includes(parsed.ds)) {
     newState.dotStyle = parsed.ds as DotType;
   }
-  if (['text', 'image', 'none'].includes(parsed.em)) {
+  if (typeof parsed.em === 'string' && ['text', 'image', 'none'].includes(parsed.em)) {
     newState.emojiMode = parsed.em as EmojiMode;
   }
   if (typeof parsed.et === 'string') {
@@ -76,7 +76,7 @@ function parseMinimalObject(parsed: Record<string, any>): Partial<AppState> {
   if (typeof parsed.es === 'number' && Number.isFinite(parsed.es) && parsed.es >= 0.1 && parsed.es <= 0.6) {
     newState.emojiSize = parsed.es;
   }
-  if (['L', 'M', 'Q', 'H'].includes(parsed.ec)) {
+  if (typeof parsed.ec === 'string' && ['L', 'M', 'Q', 'H'].includes(parsed.ec)) {
     newState.errorCorrection = parsed.ec as ErrorCorrection;
   }
   if (typeof parsed.qrRadius === 'number' && Number.isFinite(parsed.qrRadius) && parsed.qrRadius >= 0 && parsed.qrRadius <= 100) {
@@ -96,7 +96,7 @@ export function loadFromUrl(): boolean {
       const decompressed = LZString.decompressFromEncodedURIComponent(q);
       if (decompressed) {
         const parsed = JSON.parse(decompressed);
-        if (parsed && typeof parsed === 'object') {
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
           const newState = parseMinimalObject(parsed);
           if (Object.keys(newState).length > 0) {
             store.replaceFromUrl(newState);
