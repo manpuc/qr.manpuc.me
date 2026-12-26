@@ -138,7 +138,7 @@ export async function generateQR(state: AppState, container: HTMLElement): Promi
       }
     }
 
-    let typeNumber: 0 | undefined = 0; // auto
+    const typeNumber: 0 | undefined = 0; // auto
     const dotType = state.dotStyle === 'rounded' ? 'rounded' : (state.dotStyle === 'dots' ? 'dots' : 'square');
     const cornerSquareType = dotType === 'rounded' ? 'extra-rounded' : (dotType === 'dots' ? 'dot' : 'square');
 
@@ -386,7 +386,7 @@ export function downloadBlob(blob: Blob, filename: string) {
   }, 500);
 }
 
-export async function downloadQR(state: AppState, ext: 'png' | 'svg', _sizeMultiplier: number = 1) {
+export async function downloadQR(_state: AppState, ext: 'png' | 'svg', _sizeMultiplier: number = 1) {
   const filename = `qrmaker-${Date.now()}.${ext}`;
 
   if (ext === 'svg') {

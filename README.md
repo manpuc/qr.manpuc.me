@@ -16,11 +16,11 @@
 - **共有機能**: `lz-string` を使用して設定情報をURLに圧縮・埋め込み。簡単に共有可能。
 - **PWA (Progressive Web App)**: デスクトップやスマートフォンにアプリとしてインストール可能。オフラインでも動作。
 - **ダークモード対応**: OSの設定に連動する洗練されたダーク/ライトモード。
-- **多言語対応**: 日本語と英語をサポート。
+- **多言語対応**: 日本語・英語・中国語（簡体字）・スペイン語の4言語をサポート。
 
 ## 🛠️ 技術スタック
 
-- **Framework**: [Astro 6](https://astro.build/)
+- **Framework**: [Astro 7](https://astro.build/)
 - **Language**: [TypeScript](https://www.typescriptlang.org/)
 - **Styling**: Vanilla CSS (Modern CSS Variables & Spring Animations)
 - **QR Generation**: [qr-code-styling](https://github.com/kozakdenys/qr-code-styling)
@@ -30,6 +30,8 @@
 - **Deployment**: [Vercel](https://vercel.com/) (Static Output)
 
 ## 🚀 開発環境のセットアップ
+
+必要環境: Node.js >= 22.12.0、`pnpm`
 
 ### 1. 依存関係のインストール
 
@@ -51,7 +53,7 @@ pnpm dev
 pnpm build
 ```
 
-##  Genie コマンド
+## コマンド
 
 | コマンド | 内容 |
 | :--- | :--- |
@@ -59,7 +61,8 @@ pnpm build
 | `pnpm dev` | ローカル開発サーバーを起動 |
 | `pnpm build` | 本番用ビルドを生成 (`./dist/`) |
 | `pnpm preview` | ビルド済みファイルをローカルでプレビュー |
-| `pnpm astro check` | TypeScriptの型チェックなどを実行 |
+| `pnpm exec tsc --noEmit` | TypeScriptの型チェックを実行 |
+| `pnpm test` | ユニットテストを実行 |
 
 ## 📱 PWAについて
 
