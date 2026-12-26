@@ -1,11 +1,17 @@
-import qrCodeStylingModule from 'qr-code-styling';
+import qrCodeStylingModule, { type Options as QRCodeStylingOptions, type TypeNumber } from 'qr-code-styling';
 import { type AppState, store } from './store';
 
+type QRCodeStylingConstructor = typeof qrCodeStylingModule;
+type QRCodeStylingInstance = InstanceType<QRCodeStylingConstructor>;
+
 // Handle Vite/CJS default export quirk
-const QRCodeStyling = (qrCodeStylingModule as any).default || qrCodeStylingModule;
+const QRCodeStyling: QRCodeStylingConstructor =
+  'default' in qrCodeStylingModule
+    ? (qrCodeStylingModule as { default: QRCodeStylingConstructor }).default
+    : qrCodeStylingModule;
 
 // Keep reference to latest instance
-let qrCode: any = null;
+let qrCode: QRCodeStylingInstance | null = null;
 
 // Offscreen canvas for rendering text as image
 function createTextEmojiImage(
@@ -138,11 +144,11 @@ export async function generateQR(state: AppState, container: HTMLElement): Promi
       }
     }
 
-    let typeNumber: 0 | undefined = 0; // auto
+    const typeNumber: TypeNumber = 0; // auto
     const dotType = state.dotStyle === 'rounded' ? 'rounded' : (state.dotStyle === 'dots' ? 'dots' : 'square');
     const cornerSquareType = dotType === 'rounded' ? 'extra-rounded' : (dotType === 'dots' ? 'dot' : 'square');
 
-    const options: any = {
+    const options: Partial<QRCodeStylingOptions> = {
       width: state.size,
       height: state.size,
       type: 'svg',
@@ -352,17 +358,18 @@ export async function getRawBlob(ext: 'png' | 'svg'): Promise<Blob | null> {
   }
 
   if (qrCode) {
-    return await qrCode.getRawData(ext);
+    const raw = await qrCode.getRawData(ext);
+    return raw instanceof Blob ? raw : null;
   }
   return null;
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
-  let file: File;
+  let file: Blob;
   try {
     file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
-  } catch (e) {
-    file = blob as any;
+  } catch {
+    file = blob;
   }
 
   const url = URL.createObjectURL(file);
@@ -393,7 +400,7 @@ export async function downloadQR(state: AppState, ext: 'png' | 'svg', _sizeMulti
     const preview = document.getElementById('qr-preview');
     const svg = preview?.querySelector('svg');
     if (svg) {
-      const size = store.state.size || 256;
+      const size = state.size || 256;
       const svgStr = serializeSvg(svg, size);
       const fullSvgStr = '<?xml version="1.0" standalone="no"?>\r\n' + svgStr;
       const blob = new Blob([fullSvgStr], { type: 'image/svg+xml;charset=utf-8' });
@@ -409,7 +416,7 @@ export async function downloadQR(state: AppState, ext: 'png' | 'svg', _sizeMulti
     const preview = document.getElementById('qr-preview');
     const svg = preview?.querySelector('svg');
     if (svg) {
-      const size = store.state.size || 256;
+      const size = state.size || 256;
       const svgStr = serializeSvg(svg, size);
       try {
         const blob = await svgToPngBlob(svgStr, size);

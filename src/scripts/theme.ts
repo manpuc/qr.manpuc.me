@@ -1,7 +1,15 @@
 import { store } from './store';
 
+function getStoredTheme(): string | null {
+  try {
+    return localStorage.getItem('manpuc-theme');
+  } catch {
+    return null;
+  }
+}
+
 export function applyResolvedTheme(pref?: string | null) {
-  const effectivePref = pref || localStorage.getItem('manpuc-theme') || 'system';
+  const effectivePref = pref || getStoredTheme() || 'system';
   const isDark =
     effectivePref === 'dark' ||
     ((effectivePref === 'system' || effectivePref === 'auto') &&
@@ -37,7 +45,7 @@ export function initTheme() {
   applyResolvedTheme();
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    const current = localStorage.getItem('manpuc-theme') || 'system';
+    const current = getStoredTheme() || 'system';
     if (current === 'system' || current === 'auto') {
       applyResolvedTheme('system');
     }
