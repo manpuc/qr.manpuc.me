@@ -1,4 +1,15 @@
-import { store } from './store';
+import { store, type AppState } from './store';
+
+interface Dictionary {
+  copiedMsg: string;
+  savedMsg: string;
+  copyFailedMsg: string;
+  saveFailedMsg: string;
+  resetDoneMsg: string;
+  loadHistory: string;
+  deleteLabel: string;
+  qrPreviewLabel: string;
+}
 
 export const dictionaries = {
   ja: {
@@ -41,12 +52,12 @@ export const dictionaries = {
     deleteLabel: 'Eliminar',
     qrPreviewLabel: 'Vista previa del código QR generado',
   }
-};
+} satisfies Record<AppState['language'], Dictionary>;
 
 export type LangKey = keyof typeof dictionaries;
 export type DictKey = keyof typeof dictionaries['ja'];
 
-export function t(key: DictKey) {
+export function t(key: DictKey): string {
   const lang = store.state.language as LangKey;
   const dict = dictionaries[lang] || dictionaries['en'];
   return dict[key] || dictionaries['en'][key] || key;

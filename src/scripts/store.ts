@@ -70,48 +70,55 @@ class Store {
       const saved = sessionStorage.getItem('qr_maker_state_v2');
       if (saved) {
         const parsed = JSON.parse(saved);
-        // Migrate legacy px values to percentage
-        if (typeof parsed.margin === 'number' && parsed.margin > 25) {
-          parsed.margin = 5;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          // Migrate legacy px values to percentage
+          if (typeof parsed.margin === 'number' && parsed.margin > 25) {
+            parsed.margin = 5;
+          }
+          if (typeof parsed.qrRadius === 'number' && parsed.qrRadius > 100) {
+            parsed.qrRadius = 10;
+          }
+          this.state = { ...this.state, ...parsed };
         }
-        if (typeof parsed.qrRadius === 'number' && parsed.qrRadius > 100) {
-          parsed.qrRadius = 10;
-        }
-        this.state = { ...this.state, ...parsed };
       }
+    } catch (e) {
+      console.error('Failed to load state', e);
+    }
 
+    try {
       const savedTheme = localStorage.getItem('manpuc-theme');
       if (savedTheme === 'light' || savedTheme === 'dark') {
         this.state.theme = savedTheme;
       } else {
         this.state.theme = 'auto';
       }
-
-      // 言語判定の優先順位: 1. URLパス (/ja/, /en/, /zh/, /es/), 2. html要素の lang 属性
-      if (typeof window !== 'undefined') {
-        const path = window.location.pathname;
-        const htmlLang = document.documentElement.lang;
-
-        if (path.startsWith('/ja')) {
-          this.state.language = 'ja';
-        } else if (path.startsWith('/en')) {
-          this.state.language = 'en';
-        } else if (path.startsWith('/zh')) {
-          this.state.language = 'zh';
-        } else if (path.startsWith('/es')) {
-          this.state.language = 'es';
-        } else if (htmlLang === 'en') {
-          this.state.language = 'en';
-        } else if (htmlLang === 'zh') {
-          this.state.language = 'zh';
-        } else if (htmlLang === 'es') {
-          this.state.language = 'es';
-        } else {
-          this.state.language = 'ja';
-        }
-      }
     } catch (e) {
-      console.error('Failed to load state', e);
+      console.error('Failed to load theme', e);
+      this.state.theme = 'auto';
+    }
+
+    // 言語判定の優先順位: 1. URLパス (/ja/, /en/, /zh/, /es/), 2. html要素の lang 属性
+    if (typeof window !== 'undefined') {
+      const path = window.location.pathname;
+      const htmlLang = document.documentElement.lang;
+
+      if (path.startsWith('/ja')) {
+        this.state.language = 'ja';
+      } else if (path.startsWith('/en')) {
+        this.state.language = 'en';
+      } else if (path.startsWith('/zh')) {
+        this.state.language = 'zh';
+      } else if (path.startsWith('/es')) {
+        this.state.language = 'es';
+      } else if (htmlLang === 'en') {
+        this.state.language = 'en';
+      } else if (htmlLang === 'zh') {
+        this.state.language = 'zh';
+      } else if (htmlLang === 'es') {
+        this.state.language = 'es';
+      } else {
+        this.state.language = 'ja';
+      }
     }
     // 初期状態をUIに反映
     this.notify();

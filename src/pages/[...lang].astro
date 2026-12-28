@@ -75,8 +75,6 @@ const uiText: Record<string, Record<string, string>> = {
     margin: "余白",
     cornerRadius: "角丸",
     cornerRadiusAria: "QRコードの角丸",
-    clear: "消去",
-    clearAria: "入力を消去",
     share: "共有",
     shareAria: "設定URLを共有",
     saveSvgAria: "SVGで保存",
@@ -123,8 +121,6 @@ const uiText: Record<string, Record<string, string>> = {
     margin: "Margin",
     cornerRadius: "Corner radius",
     cornerRadiusAria: "QR corner radius",
-    clear: "Clear",
-    clearAria: "Clear input",
     share: "Share",
     shareAria: "Share settings link",
     saveSvgAria: "Save SVG",
@@ -171,8 +167,6 @@ const uiText: Record<string, Record<string, string>> = {
     margin: "边距",
     cornerRadius: "圆角",
     cornerRadiusAria: "二维码圆角",
-    clear: "清空",
-    clearAria: "清空输入",
     share: "分享",
     shareAria: "分享配置链接",
     saveSvgAria: "保存为 SVG",
@@ -219,8 +213,6 @@ const uiText: Record<string, Record<string, string>> = {
     margin: "Margen",
     cornerRadius: "Radio de esquinas",
     cornerRadiusAria: "Radio de esquinas del código QR",
-    clear: "Borrar",
-    clearAria: "Borrar entrada",
     share: "Compartir",
     shareAria: "Compartir enlace de configuración",
     saveSvgAria: "Guardar SVG",
@@ -356,9 +348,9 @@ const u = uiText[lang] || uiText.en;
               </div>
             </div>
             <select id="input-emoji-mode" class="hidden" aria-hidden="true" tabindex="-1">
-              <option value="none" selected>None</option>
-              <option value="image">Image</option>
-              <option value="text">Text</option>
+              <option value="none" selected>{u.none}</option>
+              <option value="image">{u.emoji}</option>
+              <option value="text">{u.text}</option>
             </select>
             <p id="emoji-warning" class="note hidden">
               {u.emojiWarning}

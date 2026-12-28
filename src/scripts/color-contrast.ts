@@ -142,7 +142,7 @@ export function checkQRReadability(
   let emojiCapacityDanger = false;
   if (hasCenter) {
     const ecCapacities: Record<string, number> = { L: 0.07, M: 0.15, Q: 0.25, H: 0.30 };
-    const maxCapacity = ecCapacities[errorCorrection] || 0.15;
+    const maxCapacity = Object.hasOwn(ecCapacities, errorCorrection) ? ecCapacities[errorCorrection] : 0.15;
     const areaCovered = emojiSize * emojiSize;
 
     if (areaCovered > maxCapacity) {

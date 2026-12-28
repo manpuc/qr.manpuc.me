@@ -14,7 +14,18 @@ export function getHistory(): HistoryItem[] {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
     if (raw) {
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter(
+          (item): item is HistoryItem =>
+            Boolean(item) &&
+            typeof item === 'object' &&
+            typeof item.id === 'string' &&
+            Boolean(item.state) &&
+            typeof item.state === 'object' &&
+            !Array.isArray(item.state)
+        );
+      }
     }
   } catch (e) {
     console.error('Failed to parse history', e);
@@ -78,7 +89,11 @@ export function saveToHistory(state: AppState, svg: string) {
   deduplicated.unshift(newItem);
   const trimmed = deduplicated.slice(0, MAX_HISTORY);
 
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+  } catch (e) {
+    console.error('Failed to save history', e);
+  }
 
   // Dispatch custom event to let UI update
   window.dispatchEvent(new Event('qr-history-updated'));
@@ -87,7 +102,11 @@ export function saveToHistory(state: AppState, svg: string) {
 export function deleteHistoryItem(id: string) {
   const current = getHistory();
   const filtered = current.filter(item => item.id !== id);
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(filtered));
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(filtered));
+  } catch (e) {
+    console.error('Failed to save history', e);
+  }
   window.dispatchEvent(new Event('qr-history-updated'));
 }
 
