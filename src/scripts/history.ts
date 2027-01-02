@@ -9,6 +9,7 @@ export interface HistoryItem {
 
 const HISTORY_KEY = 'qr_maker_history_v1';
 const MAX_HISTORY = 30;
+let historyIdSeq = 0;
 
 export function getHistory(): HistoryItem[] {
   try {
@@ -79,9 +80,10 @@ export function saveToHistory(state: AppState, svg: string) {
   // Deduplicate across all existing history items with the same visual fingerprint
   const deduplicated = current.filter(item => getVisualFingerprint(item.state) !== targetFp);
 
+  const now = Date.now();
   const newItem: HistoryItem = {
-    id: Date.now().toString(),
-    date: Date.now(),
+    id: `${now}-${++historyIdSeq}`,
+    date: now,
     state: stateToSave,
     svg: svg
   };

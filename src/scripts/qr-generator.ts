@@ -69,7 +69,7 @@ function createTextEmojiImage(
 async function createSvgEmojiImage(text: string, size: number = 64, hue: number = 0): Promise<string> {
   const codePoints = [...text]
     .map(c => c.codePointAt(0)?.toString(16).toLowerCase())
-    .filter(cp => cp !== undefined && cp !== 'fe0f');
+    .filter((cp): cp is string => cp !== undefined && cp !== 'fe0f');
 
   if (codePoints.length === 0) return '';
 
@@ -84,13 +84,26 @@ async function createSvgEmojiImage(text: string, size: number = 64, hue: number 
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
+    let settled = false;
+    let timeoutId: ReturnType<typeof setTimeout>;
+
+    const finish = (result: string) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeoutId);
+      resolve(result);
+    };
 
     const fallback = async () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeoutId);
       const fb = await createTextEmojiImage(text, size, undefined, undefined, hue);
       resolve(fb);
     };
 
     img.onload = () => {
+      if (settled) return;
       const canvas = document.createElement('canvas');
       canvas.width = size;
       canvas.height = size;
@@ -102,7 +115,7 @@ async function createSvgEmojiImage(text: string, size: number = 64, hue: number 
         ctx.filter = `hue-rotate(${hue}deg)`;
       }
       ctx.drawImage(img, 0, 0, size, size);
-      resolve(canvas.toDataURL('image/png'));
+      finish(canvas.toDataURL('image/png'));
     };
 
     img.onerror = () => {
@@ -112,8 +125,10 @@ async function createSvgEmojiImage(text: string, size: number = 64, hue: number 
     img.src = url;
 
     // Safety timeout for slow network
-    setTimeout(() => {
-      if (img.complete) return;
+    timeoutId = setTimeout(() => {
+      if (settled || img.complete) return;
+      img.onload = null;
+      img.onerror = null;
       img.src = '';
       fallback();
     }, 1500);

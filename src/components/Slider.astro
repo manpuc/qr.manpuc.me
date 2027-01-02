@@ -41,10 +41,12 @@ const resolvedAriaLabel = ariaLabel || label;
 </div>
 
 <script>
+  const initializedSliders = new WeakSet<HTMLInputElement>();
+
   function setupMonolithSliders() {
     document.querySelectorAll<HTMLInputElement>('.monolith-range-slider').forEach((slider) => {
-      if ((slider as any).__monolith_slider_init) return;
-      (slider as any).__monolith_slider_init = true;
+      if (initializedSliders.has(slider)) return;
+      initializedSliders.add(slider);
 
       function updateProgress() {
         const min = parseFloat(slider.min) || 0;

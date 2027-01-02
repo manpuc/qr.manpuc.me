@@ -1,15 +1,16 @@
-import { store, type DotType, type EmojiMode, type ErrorCorrection } from './store';
+import { store, type AppState, type DotType, type EmojiMode, type ErrorCorrection } from './store';
 import { initTheme } from './theme';
 import { generateQR, downloadQR } from './qr-generator';
-import { checkQRReadability, hexToRgb, getLuminance } from './color-contrast';
+import { checkQRReadability, hexToRgb, getLuminance, type ReadabilityLevel } from './color-contrast';
 import { getShareUrl, loadFromUrl } from './share';
 import { getHistory, saveToHistory, deleteHistoryItem, loadHistoryItem } from './history';
 import { t } from './i18n';
 
-let generateTimeout: number;
+let generateTimeout: number | undefined;
 let currentSvgSource: string = '';
 let isRendering = false;
 let pendingRender = false;
+let lastReadabilityLevel: ReadabilityLevel | null = null;
 
 let lastEmojiVal = '🌟';
 let lastTextVal = 'QR';
@@ -103,7 +104,7 @@ async function renderNow() {
       }
 
       // 1. Generate QR Code
-      currentSvgSource = (await generateQR(state, el.preview)) as string;
+      currentSvgSource = await generateQR(state, el.preview);
       const previewSvg = el.preview.querySelector('svg');
       if (previewSvg) {
         previewSvg.setAttribute('role', 'img');
@@ -124,7 +125,7 @@ async function renderNow() {
 
       el.alert.className = `contrast-banner ${readability.level}`;
 
-      const msgMap: Record<string, string> = {
+      const msgMap: Record<AppState['language'], string> = {
         ja: readability.messageJa,
         en: readability.messageEn,
         zh: readability.messageZh,
@@ -135,7 +136,8 @@ async function renderNow() {
         el.alertText.textContent = msg;
       }
 
-      if (el.alertIcon) {
+      if (el.alertIcon && lastReadabilityLevel !== readability.level) {
+        lastReadabilityLevel = readability.level;
         if (readability.level === 'safe') {
           el.alertIcon.innerHTML = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
         } else if (readability.level === 'warning') {
@@ -219,6 +221,10 @@ function showToast(msg: string, ok = true, ms = 4000) {
 }
 
 function copyToClipboard(url: string) {
+  if (!navigator.clipboard?.writeText) {
+    showToast(t('copyFailedMsg'), false, 6000);
+    return;
+  }
   navigator.clipboard.writeText(url).then(() => {
     showToast(t('copiedMsg'));
   }).catch(() => {
@@ -269,7 +275,7 @@ function updateClearBtnVisibility() {
 function bindEvents() {
   // Input container click to focus
   el.inputContainer?.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('#btn-input-clear')) return;
+    if (e.target instanceof Element && e.target.closest('#btn-input-clear')) return;
     el.data.focus();
   });
 
@@ -350,12 +356,15 @@ function bindEvents() {
   });
 
   el.size.addEventListener('change', (e) => {
-    store.update({ size: parseInt((e.target as HTMLSelectElement).value) });
+    const val = parseInt((e.target as HTMLSelectElement).value, 10);
+    if (!Number.isNaN(val)) {
+      store.update({ size: val });
+    }
   });
 
   el.margin.addEventListener('input', (e) => {
-    const val = parseInt((e.target as HTMLInputElement).value) || 0;
-    store.update({ margin: val }, true);
+    const val = parseInt((e.target as HTMLInputElement).value, 10);
+    store.update({ margin: Number.isNaN(val) ? 0 : val }, true);
     debounceRender();
   });
 
@@ -384,8 +393,8 @@ function bindEvents() {
   });
 
   el.qrRadius.addEventListener('input', (e) => {
-    const val = parseInt((e.target as HTMLInputElement).value) || 0;
-    store.update({ qrRadius: val }, true);
+    const val = parseInt((e.target as HTMLInputElement).value, 10);
+    store.update({ qrRadius: Number.isNaN(val) ? 0 : val }, true);
     debounceRender();
   });
 
@@ -404,23 +413,29 @@ function bindEvents() {
   el.emojiText.addEventListener('compositionend', handleEmojiInputChange);
 
   el.emojiHue.addEventListener('input', (e) => {
-    const val = parseInt((e.target as HTMLInputElement).value);
-    store.update({ emojiHue: val }, true);
-    debounceRender();
+    const val = parseInt((e.target as HTMLInputElement).value, 10);
+    if (!Number.isNaN(val)) {
+      store.update({ emojiHue: val }, true);
+      debounceRender();
+    }
   });
   el.emojiSize.addEventListener('input', (e) => {
-    const val = parseInt((e.target as HTMLInputElement).value);
-    store.update({ emojiSize: val / 100 }, true);
-    debounceRender();
+    const val = parseInt((e.target as HTMLInputElement).value, 10);
+    if (!Number.isNaN(val)) {
+      store.update({ emojiSize: val / 100 }, true);
+      debounceRender();
+    }
   });
   el.emojiFont.addEventListener('change', (e) => {
     store.update({ emojiFont: (e.target as HTMLSelectElement).value }, true);
     debounceRender(true);
   });
   el.emojiWeight.addEventListener('input', (e) => {
-    const val = parseInt((e.target as HTMLInputElement).value);
-    store.update({ emojiFontWeight: val }, true);
-    debounceRender();
+    const val = parseInt((e.target as HTMLInputElement).value, 10);
+    if (!Number.isNaN(val)) {
+      store.update({ emojiFontWeight: val }, true);
+      debounceRender();
+    }
   });
 
   // Sharing
@@ -514,8 +529,8 @@ function getHistoryPreviewSrc(svg: string): string {
   return '';
 }
 
-function getDotStyleLabel(style: DotType | undefined, lang: string): string {
-  const map: Record<string, Record<string, string>> = {
+function getDotStyleLabel(style: DotType | undefined, lang: AppState['language']): string {
+  const map: Record<AppState['language'], Record<DotType, string>> = {
     ja: { square: '四角', dots: '丸', rounded: '角丸' },
     en: { square: 'Square', dots: 'Dots', rounded: 'Rounded' },
     zh: { square: '方形', dots: '圆点', rounded: '圆角' },
@@ -537,7 +552,7 @@ function renderHistory() {
 
   const lang = store.state.language;
   const isJa = lang === 'ja';
-  const localeMap: Record<string, string> = {
+  const localeMap: Record<AppState['language'], string> = {
     ja: 'ja-JP',
     en: 'en-US',
     zh: 'zh-CN',
@@ -603,16 +618,15 @@ function renderHistory() {
     if (dataEl) dataEl.textContent = displayData;
 
     div.addEventListener('click', (e) => {
-      const target = e.target as HTMLElement;
-
-      if (target.closest('.history-item-delete')) {
+      if (e.target instanceof Element && e.target.closest('.history-item-delete')) {
         e.stopPropagation();
         deleteHistoryItem(item.id);
         return;
       }
 
       loadHistoryItem(item.id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      window.scrollTo({ top: 0, behavior });
     });
 
     el.historyList.appendChild(div);

@@ -1,6 +1,6 @@
 # 📱 QRメーカー (QR Maker)
 
-高速・オフライン対応の多機能QRコード生成アプリ。iOS 26にインスパイアされたモダンなUIと、高度なカスタマイズ性を備えたPWA（Progressive Web App）です。
+高速・オフライン対応の多機能QRコード生成アプリ。Monolith UIに基づいたモダンなUIと、高度なカスタマイズ性を備えたPWA（Progressive Web App）です。
 
 ## ✨ 特徴
 
@@ -22,7 +22,7 @@
 
 - **Framework**: [Astro 7](https://astro.build/)
 - **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: Vanilla CSS (Modern CSS Variables & Spring Animations)
+- **Styling**: Vanilla CSS (Monolith UI / CSS Variables)
 - **QR Generation**: [qr-code-styling](https://github.com/kozakdenys/qr-code-styling)
 - **Compression**: [lz-string](https://pieroxy.net/blog/pages/lz-string/index.html)
 - **PWA**: [@vite-pwa/astro](https://vite-pwa-org.netlify.app/frameworks/astro)

@@ -91,15 +91,15 @@ const themeAria: Record<string, string> = {
               <svg class="theme-icon-moon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
             </button>
             <div class="popover-menu" id="footer-theme-menu" role="menu">
-              <button type="button" class="popover-item" data-theme-val="light" role="menuitem">
+              <button type="button" class="popover-item" data-theme-val="light" role="menuitemradio" aria-checked="false">
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
                 <span>Light</span>
               </button>
-              <button type="button" class="popover-item" data-theme-val="dark" role="menuitem">
+              <button type="button" class="popover-item" data-theme-val="dark" role="menuitemradio" aria-checked="false">
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
                 <span>Dark</span>
               </button>
-              <button type="button" class="popover-item" data-theme-val="system" role="menuitem">
+              <button type="button" class="popover-item" data-theme-val="system" role="menuitemradio" aria-checked="false">
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg>
                 <span>System</span>
               </button>
@@ -123,6 +123,27 @@ const themeAria: Record<string, string> = {
   const themeWrapper = document.getElementById('footer-theme-wrapper');
   const themeBtn = document.getElementById('footer-theme-btn');
   const themeItems = document.querySelectorAll('#footer-theme-menu .popover-item');
+
+  function readStoredTheme(): string | null {
+    try {
+      return localStorage.getItem('manpuc-theme');
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStoredTheme(pref: string) {
+    try {
+      if (pref === 'system') {
+        localStorage.removeItem('manpuc-theme');
+      } else {
+        localStorage.setItem('manpuc-theme', pref);
+      }
+      localStorage.removeItem('qr_maker_theme');
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }
 
   function closeAll() {
     langWrapper?.classList.remove('is-open');
@@ -152,8 +173,7 @@ const themeAria: Record<string, string> = {
   });
 
   document.addEventListener('click', (e) => {
-    const target = e.target as HTMLElement;
-    if (!langWrapper?.contains(target) && !themeWrapper?.contains(target)) {
+    if (!(e.target instanceof Node) || (!langWrapper?.contains(e.target) && !themeWrapper?.contains(e.target))) {
       closeAll();
     }
   });
@@ -184,23 +204,16 @@ const themeAria: Record<string, string> = {
       metaThemeColor.setAttribute('content', isDark ? '#000000' : '#ffffff');
     }
 
-    if (pref === 'system') {
-      localStorage.removeItem('manpuc-theme');
-    } else {
-      localStorage.setItem('manpuc-theme', pref);
-    }
-    localStorage.removeItem('qr_maker_theme');
+    writeStoredTheme(pref);
 
     themeItems.forEach(item => {
-      if (item.getAttribute('data-theme-val') === pref) {
-        item.classList.add('active');
-      } else {
-        item.classList.remove('active');
-      }
+      const isActive = item.getAttribute('data-theme-val') === pref;
+      item.classList.toggle('active', isActive);
+      item.setAttribute('aria-checked', isActive ? 'true' : 'false');
     });
   }
 
-  const savedTheme = localStorage.getItem('manpuc-theme') || 'system';
+  const savedTheme = readStoredTheme() || 'system';
   applyTheme(savedTheme);
 
   themeItems.forEach(item => {
@@ -212,7 +225,7 @@ const themeAria: Record<string, string> = {
   });
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    const current = localStorage.getItem('manpuc-theme') || 'system';
+    const current = readStoredTheme() || 'system';
     if (current === 'system') {
       applyTheme('system');
     }
