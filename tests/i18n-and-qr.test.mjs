@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { dictionaries, t } from '../src/scripts/i18n.ts';
 import { store, defaultState } from '../src/scripts/store.ts';
-import { serializeSvg, downloadQR } from '../src/scripts/qr-generator.ts';
+import { serializeSvg, downloadQR, getRawBlob, svgToPngBlob, downloadBlob } from '../src/scripts/qr-generator.ts';
 
 function parseObjectLiteralFromFile(filePath, varName) {
   const content = fs.readFileSync(filePath, 'utf8');
@@ -64,6 +64,26 @@ describe('i18n dictionaries and t()', () => {
 
     const { obj: ogText } = parseObjectLiteralFromFile('src/pages/og-image/[...lang].astro', 't');
     assertLocaleParity(ogText, 'ogText');
+  });
+
+  it('keeps Footer and SEO flat locale maps complete across ja, en, zh, es', () => {
+    const expectedLocales = ['ja', 'en', 'zh', 'es'];
+    const assertFlatLocaleMap = (obj, label) => {
+      assert.deepEqual(Object.keys(obj).sort(), [...expectedLocales].sort(), `${label} locales mismatch`);
+      for (const locale of expectedLocales) {
+        assert.ok(typeof obj[locale] === 'string' && obj[locale].trim().length > 0, `${label}.${locale} empty string`);
+      }
+    };
+
+    const { obj: langAria } = parseObjectLiteralFromFile('src/components/Footer.astro', 'langAria');
+    const { obj: themeAria } = parseObjectLiteralFromFile('src/components/Footer.astro', 'themeAria');
+    assertFlatLocaleMap(langAria, 'Footer.langAria');
+    assertFlatLocaleMap(themeAria, 'Footer.themeAria');
+
+    const { obj: homeLabels } = parseObjectLiteralFromFile('src/components/SEO.astro', 'homeLabels');
+    const { obj: ogImageMap } = parseObjectLiteralFromFile('src/components/SEO.astro', 'ogImageMap');
+    assertFlatLocaleMap(homeLabels, 'SEO.homeLabels');
+    assertFlatLocaleMap(ogImageMap, 'SEO.ogImageMap');
   });
 });
 
@@ -161,6 +181,144 @@ describe('qr-generator helpers', () => {
       globalThis.URL = origUrl;
       globalThis.setTimeout = origSetTimeout;
       store.state.size = defaultState.size;
+    }
+  });
+
+  it('getRawBlob returns svg Blob when preview SVG exists and null otherwise', async () => {
+    const origDoc = globalThis.document;
+    const origSerializer = globalThis.XMLSerializer;
+
+    const fakeSvg = createFakeSvg();
+    globalThis.XMLSerializer = class {
+      serializeToString(node) {
+        return `<svg width="${node.getAttribute('width')}"></svg>`;
+      }
+    };
+
+    try {
+      store.state.size = 512;
+      globalThis.document = {
+        getElementById(id) {
+          return id === 'qr-preview' ? { querySelector: (s) => (s === 'svg' ? fakeSvg : null) } : null;
+        },
+      };
+      const blob = await getRawBlob('svg');
+      assert.ok(blob instanceof Blob);
+      assert.equal(blob.type, 'image/svg+xml;charset=utf-8');
+      const text = await blob.text();
+      assert.match(text, /^<\?xml version="1\.0" standalone="no"\?>/);
+      assert.match(text, /width="512"/);
+
+      globalThis.document = { getElementById: () => null };
+      const empty = await getRawBlob('svg');
+      assert.equal(empty, null);
+    } finally {
+      globalThis.document = origDoc;
+      if (origSerializer === undefined) delete globalThis.XMLSerializer;
+      else globalThis.XMLSerializer = origSerializer;
+      store.state.size = defaultState.size;
+    }
+  });
+
+  it('svgToPngBlob rejects when canvas 2D context is unavailable or image fails to load', async () => {
+    const origImage = globalThis.Image;
+    const origDoc = globalThis.document;
+
+    try {
+      globalThis.document = {
+        createElement(tag) {
+          assert.equal(tag, 'canvas');
+          return { width: 0, height: 0, getContext: () => null };
+        },
+      };
+      globalThis.Image = class {
+        set src(_v) {
+          queueMicrotask(() => this.onload?.());
+        }
+      };
+      await assert.rejects(() => svgToPngBlob('<svg></svg>', 128), /Canvas 2D context not available/);
+
+      globalThis.Image = class {
+        set src(_v) {
+          queueMicrotask(() => this.onerror?.(new Error('load failed')));
+        }
+      };
+      await assert.rejects(() => svgToPngBlob('<svg></svg>', 128), /load failed/);
+    } finally {
+      if (origImage === undefined) delete globalThis.Image;
+      else globalThis.Image = origImage;
+      globalThis.document = origDoc;
+    }
+  });
+
+  it('downloadBlob creates an anchor, triggers click, and cleans up after timer', () => {
+    const origDoc = globalThis.document;
+    const origUrl = globalThis.URL;
+    const origSetTimeout = globalThis.setTimeout;
+
+    const attrs = new Map();
+    const timers = [];
+    const revoked = [];
+    let clicked = false;
+    let appended = null;
+    let removed = false;
+
+    const anchor = {
+      href: '',
+      download: '',
+      rel: '',
+      style: {},
+      setAttribute(k, v) { attrs.set(k, v); },
+      click() { clicked = true; },
+      parentNode: {
+        removeChild(node) {
+          assert.equal(node, anchor);
+          removed = true;
+        },
+      },
+    };
+
+    globalThis.document = {
+      createElement(tag) {
+        assert.equal(tag, 'a');
+        return anchor;
+      },
+      body: {
+        appendChild(node) {
+          appended = node;
+        },
+      },
+    };
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    globalThis.URL = Object.assign(URL, {
+      createObjectURL: () => 'blob:test-download',
+      revokeObjectURL: (u) => { revoked.push(u); },
+    });
+    globalThis.setTimeout = (fn) => {
+      timers.push(fn);
+      return timers.length;
+    };
+
+    try {
+      downloadBlob(new Blob(['hello'], { type: 'text/plain' }), 'sample.svg');
+      assert.equal(appended, anchor);
+      assert.equal(anchor.href, 'blob:test-download');
+      assert.equal(anchor.download, 'sample.svg');
+      assert.equal(attrs.get('download'), 'sample.svg');
+      assert.equal(anchor.rel, 'noopener');
+      assert.equal(clicked, true);
+
+      timers.shift()?.();
+      assert.equal(removed, true);
+      timers.shift()?.();
+      assert.deepEqual(revoked, ['blob:test-download']);
+    } finally {
+      globalThis.document = origDoc;
+      URL.createObjectURL = origCreateObjectURL;
+      URL.revokeObjectURL = origRevokeObjectURL;
+      globalThis.URL = origUrl;
+      globalThis.setTimeout = origSetTimeout;
     }
   });
 });

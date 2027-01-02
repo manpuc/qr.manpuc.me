@@ -267,7 +267,7 @@ const u = uiText[lang] || uiText.en;
             </svg>
           </button>
         </div>
-        <p id="text-warning" class="note hidden">
+        <p id="text-warning" class="note hidden" role="status" aria-live="polite">
           {u.textWarning}
         </p>
       </section>
@@ -352,7 +352,7 @@ const u = uiText[lang] || uiText.en;
               <option value="image">{u.emoji}</option>
               <option value="text">{u.text}</option>
             </select>
-            <p id="emoji-warning" class="note hidden">
+            <p id="emoji-warning" class="note hidden" role="status" aria-live="polite">
               {u.emojiWarning}
             </p>
             <div id="emoji-common-controls" class="grid-2 hidden">

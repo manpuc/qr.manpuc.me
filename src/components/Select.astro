@@ -38,6 +38,7 @@ const currentSelected = options.find((o) => (selectedValue ? o.value === selecte
     type="button"
     class="monolith-select-trigger"
     data-slot="select-trigger"
+    role="combobox"
     aria-haspopup="listbox"
     aria-expanded="false"
     aria-controls={listboxId}
@@ -96,11 +97,13 @@ const currentSelected = options.find((o) => (selectedValue ? o.value === selecte
 
 <script>
   // Setup custom select behavior matching Monolith UI (ui.manpuc.me) & Radix UI
+  const initializedSelects = new WeakSet<HTMLElement>();
+
   function setupMonolithSelects() {
     document.querySelectorAll<HTMLElement>('.monolith-select-root').forEach((root) => {
       // Prevent duplicate initialization
-      if ((root as any).__monolith_initialized) return;
-      (root as any).__monolith_initialized = true;
+      if (initializedSelects.has(root)) return;
+      initializedSelects.add(root);
 
       const rawTrigger = root.querySelector<HTMLButtonElement>('.monolith-select-trigger');
       const rawContent = root.querySelector<HTMLElement>('.monolith-select-content');
@@ -321,17 +324,10 @@ const currentSelected = options.find((o) => (selectedValue ? o.value === selecte
 
       trigger.addEventListener('keydown', (e) => {
         const isOpen = content.classList.contains('is-open');
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        if (!isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
-          if (!isOpen) {
-            open();
-          } else if (e.key === 'Enter' || e.key === ' ') {
-            if (highlightedIndex >= 0 && items[highlightedIndex]) {
-              selectItem(items[highlightedIndex]);
-            } else {
-              close(true);
-            }
-          }
+          e.stopPropagation();
+          open();
         }
       });
 
@@ -357,6 +353,8 @@ const currentSelected = options.find((o) => (selectedValue ? o.value === selecte
           e.preventDefault();
           if (highlightedIndex >= 0 && items[highlightedIndex]) {
             selectItem(items[highlightedIndex]);
+          } else {
+            close(true);
           }
         } else if (e.key === 'Escape') {
           e.preventDefault();
@@ -397,13 +395,19 @@ const currentSelected = options.find((o) => (selectedValue ? o.value === selecte
 
   // Close when clicking outside
   document.addEventListener('click', (e) => {
-    const target = e.target as HTMLElement;
-    if (!target.closest('.monolith-select-root')) {
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target?.closest('.monolith-select-root')) {
       document.querySelectorAll<HTMLElement>('.monolith-select-content.is-open').forEach((content) => {
         content.classList.remove('is-open');
         content.setAttribute('aria-hidden', 'true');
+        content.querySelectorAll<HTMLElement>('.monolith-select-item[data-highlighted]').forEach((item) => {
+          item.removeAttribute('data-highlighted');
+        });
         const trigger = content.closest('.monolith-select-root')?.querySelector<HTMLButtonElement>('.monolith-select-trigger');
-        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        if (trigger) {
+          trigger.setAttribute('aria-expanded', 'false');
+          trigger.removeAttribute('aria-activedescendant');
+        }
       });
     }
   });

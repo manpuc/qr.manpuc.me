@@ -131,10 +131,10 @@ export function checkQRReadability(
 
   // 余白枠チェック (ISO規格では4モジュール以上のQuiet Zoneが必要)
   if (margin === 0) {
-    suggestionsJa.push('余白枠が0です (4px以上を推奨)。');
-    suggestionsEn.push('Margin is 0 (4px+ recommended).');
-    suggestionsZh.push('边距为0 (建议4px以上)。');
-    suggestionsEs.push('El margen es 0 (se recomienda 4px+).');
+    suggestionsJa.push('余白枠が0です (5%以上を推奨)。');
+    suggestionsEn.push('Margin is 0 (5%+ recommended).');
+    suggestionsZh.push('边距为0 (建议5%以上)。');
+    suggestionsEs.push('El margen es 0 (se recomienda 5%+).');
   }
 
   // 中央アイコン/テキストと誤り訂正能力の検証

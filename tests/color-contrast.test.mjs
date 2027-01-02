@@ -107,11 +107,16 @@ describe('checkQRReadability', () => {
     assert.equal(dt.level, 'danger');
   });
 
-  it('includes margin tip when margin is 0 and readability is not safe', () => {
+  it('includes margin tip in percent (not legacy px) across all locales when margin is 0 and readability is not safe', () => {
     const warn = checkQRReadability('#ffffff', '#000000', false, 'square', 'none', 'M', 0.4, 0);
     assert.equal(warn.level, 'warning');
-    assert.match(warn.messageEn, /Margin is 0/);
-    assert.match(warn.messageJa, /余白枠が0/);
+    assert.match(warn.messageJa, /余白枠が0です \(5%以上を推奨\)/);
+    assert.match(warn.messageEn, /Margin is 0 \(5%\+ recommended\)/);
+    assert.match(warn.messageZh, /边距为0 \(建议5%以上\)/);
+    assert.match(warn.messageEs, /El margen es 0 \(se recomienda 5%\+\)/);
+    for (const msg of [warn.messageJa, warn.messageEn, warn.messageZh, warn.messageEs]) {
+      assert.doesNotMatch(msg, /px/i);
+    }
   });
 
   it('evaluates center emoji and text capacity across EC levels', () => {

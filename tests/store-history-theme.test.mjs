@@ -264,6 +264,39 @@ describe('history', () => {
       console.error = origError;
     }
   });
+
+  it('assigns unique IDs for consecutive saves within the same millisecond and deletes only the target item', () => {
+    setupGlobals();
+    const origDateNow = Date.now;
+    Date.now = () => 1700000000000;
+    try {
+      saveToHistory({ ...defaultState, data: 'first' }, '<svg>1</svg>');
+      saveToHistory({ ...defaultState, data: 'second' }, '<svg>2</svg>');
+      const items = getHistory();
+      assert.equal(items.length, 2);
+      assert.notEqual(items[0].id, items[1].id);
+      assert.equal(items[0].date, 1700000000000);
+      assert.equal(items[1].date, 1700000000000);
+
+      deleteHistoryItem(items[0].id);
+      const remaining = getHistory();
+      assert.equal(remaining.length, 1);
+      assert.equal(remaining[0].id, items[1].id);
+      assert.equal(remaining[0].state.data, 'first');
+    } finally {
+      Date.now = origDateNow;
+    }
+  });
+
+  it('leaves store state unchanged when loading a non-existent history item', () => {
+    setupGlobals();
+    saveToHistory({ ...defaultState, data: 'existing' }, '<svg>1</svg>');
+    store.state = { ...defaultState, data: 'current', fgColor: '#123456' };
+    const snapshot = { ...store.state };
+
+    assert.doesNotThrow(() => loadHistoryItem('non-existent-id'));
+    assert.deepEqual(store.state, snapshot);
+  });
 });
 
 describe('theme', () => {
